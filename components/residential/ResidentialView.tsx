@@ -29,8 +29,8 @@ type InputCardProps = {
 
 function InputCard({ label, value, placeholder, onChange, helper }: InputCardProps) {
   return (
-    <div className="flex flex-col h-full rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-      <label className="text-xs font-bold uppercase text-slate-800">{label}</label>
+    <div className="flex flex-col h-full rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:border-[#0f2a4a]/30 transition-colors">
+      <label className="text-xs font-bold uppercase tracking-wider text-slate-700">{label}</label>
       <div className="relative mt-2 flex-grow">
         <input
           type="number"
@@ -38,9 +38,8 @@ function InputCard({ label, value, placeholder, onChange, helper }: InputCardPro
           value={value}
           placeholder={placeholder}
           onChange={(event) => onChange(event.target.value)}
-          className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-800 outline-none transition placeholder:text-slate-300 focus:border-[#0f2a4a] focus:ring-2 focus:ring-sky-100"
+          className="w-full rounded-lg border border-slate-200 bg-slate-50/50 px-3 py-2.5 text-sm font-semibold text-[#0f2a4a] outline-none transition placeholder:text-slate-300 focus:border-[#0f2a4a] focus:bg-white focus:ring-2 focus:ring-sky-100 [&::-webkit-inner-spin-button]:opacity-100 [&::-webkit-inner-spin-button]:appearance-auto appearance-auto"
         />
-        <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none text-slate-500 text-xs">▼</div>
       </div>
       {helper ? <p className="mt-2 text-[9px] italic leading-tight text-slate-500">{helper}</p> : null}
     </div>
@@ -117,22 +116,34 @@ export default function ResidentialView() {
 
       {/* SECTION 1: TOP INPUTS & SUMMARY */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="flex flex-col gap-4 lg:col-span-8 xl:col-span-9">
+        <div className="flex flex-col gap-6 lg:col-span-8 xl:col-span-9">
+          
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 items-stretch">
-            <div className="flex flex-col h-full rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-              <label className="text-xs font-bold uppercase text-slate-800">State/UT</label>
+            
+            {/* Custom Styled Select Dropdown */}
+            <div className="flex flex-col h-full rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:border-[#0f2a4a]/30 transition-colors">
+              <label className="text-xs font-bold uppercase tracking-wider text-slate-700">State/UT</label>
               <div className="relative mt-2 flex-grow">
                 <select
                   value={inputs.state}
                   onChange={(event) => updateInput('state', event.target.value)}
-                  className="w-full appearance-none rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-800 outline-none transition focus:border-[#0f2a4a] focus:ring-2 focus:ring-sky-100"
+                  className="w-full appearance-none rounded-lg border border-slate-200 bg-slate-50/50 px-3 py-2.5 text-sm font-semibold text-[#0f2a4a] outline-none transition focus:border-[#0f2a4a] focus:bg-white focus:ring-2 focus:ring-sky-100 cursor-pointer"
                 >
-                  <option value="">Select state</option>
+                  <option value="" disabled className="text-slate-400">Select your state</option>
                   {INDIAN_STATES.map((state) => (
-                    <option key={state} value={state}>{state}</option>
+                    <option key={state} value={state} className="text-[#0f2a4a] font-medium">{state}</option>
                   ))}
                 </select>
-                <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none text-slate-500 text-xs">▼</div>
+                <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none">
+                  <div className="flex flex-col items-center justify-center space-y-[2px]">
+                    <svg width="10" height="6" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg" className="rotate-180 opacity-50">
+                      <path d="M5 6L0 0H10L5 6Z" fill="#64748b"/>
+                    </svg>
+                    <svg width="10" height="6" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M5 6L0 0H10L5 6Z" fill="#0f2a4a"/>
+                    </svg>
+                  </div>
+                </div>
               </div>
               <p className="mt-2 text-[9px] italic leading-tight text-slate-500">NASA POWER benchmark defaults to 5.2 peak sun hours/day.</p>
             </div>
@@ -140,6 +151,20 @@ export default function ResidentialView() {
             <InputCard label="System Size (KWH)" value={inputs.systemSizeKw} placeholder="3" onChange={(v) => updateInput('systemSizeKw', v)} helper="Manual entry overrides auto-sizing." />
             <InputCard label="Monthly Consumption (KWH)" value={inputs.monthlyConsumptionKwh} placeholder="400" onChange={(v) => updateInput('monthlyConsumptionKwh', v)} helper="Auto-estimates capacity as consumption / 120." />
             <InputCard label="Monthly Electricity Bill (Rs.)" value={inputs.monthlyBillRs} placeholder="4000" onChange={(v) => updateInput('monthlyBillRs', v)} helper="Optional, used for coverage cross-checks." />
+          </div>
+
+          {/* Action Buttons: Moved to appear here in Mobile flow, but hidden on lg screens */}
+          <div className="flex flex-col gap-4 lg:hidden">
+            <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept=".pdf,.png,.jpg,.jpeg" />
+            <button type="button" onClick={() => fileInputRef.current?.click()} disabled={isUploading} className="group flex flex-1 items-center justify-between rounded-2xl border border-[#fde68a] bg-[#fffbeb] px-4 py-4 text-[#92400e] shadow-sm transition-colors hover:bg-[#fef3c7] disabled:opacity-80">
+              <span className="flex items-center gap-3 text-xs md:text-sm font-bold"><div className="rounded-full bg-[#fde68a] p-2 transition-colors group-hover:bg-[#fcd34d] shrink-0"><Upload size={18} className={isUploading ? "animate-pulse" : ""} /></div> <span className="text-left leading-tight">{isUploading ? 'Extracting...' : 'Upload Electricity Bill'}</span></span> <span className="text-xl font-light">»</span>
+            </button>
+            <button type="button" onClick={calculate} className="group flex flex-1 items-center justify-between rounded-2xl border border-[#0f2a4a] bg-[#0f2a4a] px-4 py-4 text-white shadow-sm transition-colors hover:bg-[#1e3a8a]">
+              <span className="flex items-center gap-3 text-xs md:text-sm font-bold"><div className="rounded-full bg-white/10 p-2 shrink-0"><Calculator size={18} /></div> <span className="text-left leading-tight">Calculate ROI</span></span> <span className="text-xl font-light">»</span>
+            </button>
+            <button type="button" className="group flex flex-1 items-center justify-between rounded-2xl border border-[#fde68a] bg-[#fffbeb] px-4 py-4 text-[#92400e] shadow-sm transition-colors hover:bg-[#fef3c7]">
+              <span className="flex items-center gap-3 text-xs md:text-sm font-bold"><div className="rounded-full bg-[#fde68a] p-2 transition-colors group-hover:bg-[#fcd34d] shrink-0"><Download size={18} /></div> <span className="text-left leading-tight">Download Excel Report</span></span> <span className="text-xl font-light">»</span>
+            </button>
           </div>
 
           <div className="grid h-full grid-cols-1 gap-4 xl:grid-cols-4">
@@ -167,7 +192,6 @@ export default function ResidentialView() {
             <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 md:p-5 shadow-sm xl:col-span-3">
               <h4 className="mb-4 text-sm font-bold text-slate-800">Subsidy & Cost Summary</h4>
               
-              {/* Responsive Grid for mobile 2 cols, desktop 4 cols */}
               <div className="mb-6 grid grid-cols-2 md:grid-cols-4 gap-3">
                 {[
                   ['Central CFA', displayMetrics.centralSubsidy, 'bg-gradient-to-b from-[#dbeafe] to-[#bfdbfe] border-[#93c5fd] text-[#1e3a8a]', Home],
@@ -186,7 +210,6 @@ export default function ResidentialView() {
                 })}
               </div>
               
-              {/* Flex-wrap added to prevent calculation arrow line from breaking on small screens */}
               <div className="flex flex-wrap items-center justify-center md:justify-center gap-3 md:gap-6 text-center">
                 <div className="flex items-center gap-2">
                   <div className="rounded-full bg-slate-100 p-1.5 shrink-0"><Calculator size={14} className="text-slate-500" /></div>
@@ -207,8 +230,8 @@ export default function ResidentialView() {
           </div>
         </div>
 
-        <div className="flex flex-col justify-between gap-4 lg:col-span-4 xl:col-span-3">
-          
+        {/* Action Buttons: Displayed only on Desktop (lg+) layout */}
+        <div className="hidden lg:flex flex-col justify-between gap-4 lg:col-span-4 xl:col-span-3">
           <input 
             type="file" 
             ref={fileInputRef} 
@@ -216,7 +239,6 @@ export default function ResidentialView() {
             className="hidden" 
             accept=".pdf,.png,.jpg,.jpeg" 
           />
-
           <button 
             type="button" 
             onClick={() => fileInputRef.current?.click()}
@@ -293,7 +315,7 @@ export default function ResidentialView() {
               <div className="flex flex-col sm:flex-row flex-1 items-center justify-center sm:justify-between gap-6 sm:gap-0">
                 <div className="relative h-32 w-32 shrink-0">
                   <ResponsiveContainer width="100%" height="100%" minWidth={1}>
-                    <PieChart>
+                    <PieChart key={displayMetrics.grossCost + displayMetrics.netCost}>
                       <Pie
                         data={[
                           { name: 'Net Cost', value: netCostShare, fill: '#0f2a4a' },
@@ -320,7 +342,7 @@ export default function ResidentialView() {
               <div className="flex flex-col sm:flex-row flex-1 items-center justify-center sm:justify-between gap-6 sm:gap-0">
                 <div className="relative h-32 w-32 shrink-0">
                   <ResponsiveContainer width="100%" height="100%" minWidth={1}>
-                    <PieChart>
+                    <PieChart key={displayMetrics.coveragePercent + displayMetrics.systemSizeKw}>
                       <Pie
                         data={[
                           { name: 'Solar', value: displayMetrics.coveragePercent, fill: '#0f2a4a' },
@@ -367,7 +389,6 @@ export default function ResidentialView() {
               </div>
             </div>
             
-            {/* -ml-4 on small screens shifts the Y-axis slightly left to save space */}
             <div className="h-64 md:h-72 min-h-[250px] w-full -ml-4 md:ml-0">
               <ResponsiveContainer width="100%" height="100%" minWidth={1}>
                 <BarChart data={displayMetrics.cashFlow} margin={{ top: 10, right: 0, left: 0, bottom: 0 }}>
@@ -416,7 +437,6 @@ export default function ResidentialView() {
             <p className="mb-6 md:mb-8 text-[10px] italic text-slate-500">Key financial events (Scroll right to view more →)</p>
           </div>
           
-          {/* Scrollable Container */}
           <div className="w-full overflow-x-auto pb-6">
             <div className="relative min-w-[550px] px-6 md:px-12">
               <div className="absolute left-10 right-10 md:left-16 md:right-16 top-[20px] z-0 h-[2px] border-t-2 border-dashed border-slate-200"></div>

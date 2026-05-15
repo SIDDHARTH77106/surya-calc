@@ -37,9 +37,8 @@ function Field({ label, value, placeholder, onChange, helper, isBlueBorder }: Fi
           value={value}
           placeholder={placeholder}
           onChange={(event) => onChange(event.target.value)}
-          className={`w-full rounded-lg border ${isBlueBorder ? 'border-slate-300' : 'border-slate-200'} bg-white px-3 py-2.5 text-sm font-semibold text-slate-800 outline-none transition placeholder:text-slate-300 focus:border-[#0f2a4a] focus:ring-2 focus:ring-sky-100`}
+          className={`w-full rounded-lg border ${isBlueBorder ? 'border-slate-300' : 'border-slate-200'} bg-white px-3 py-2.5 text-sm font-semibold text-slate-800 outline-none transition placeholder:text-slate-300 focus:border-[#0f2a4a] focus:ring-2 focus:ring-sky-100 [&::-webkit-inner-spin-button]:opacity-100 [&::-webkit-inner-spin-button]:appearance-auto appearance-auto`}
         />
-        <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none text-slate-400 text-xs">▼</div>
       </div>
       {helper ? <p className="mt-2 text-[9px] italic leading-tight text-slate-400">{helper}</p> : null}
     </div>
@@ -272,8 +271,8 @@ export default function CommercialView() {
                   </div>
                   <div>
                     <div className="relative">
-                      <input type="number" value={displayCapacityValue} placeholder="100" onChange={(e) => handleCapacityInput(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-800 outline-none focus:border-[#0f2a4a] focus:ring-2 focus:ring-sky-100" />
-                      <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none text-slate-500 text-xs font-bold">{capacityUnit}</div>
+                      <input type="number" value={displayCapacityValue} placeholder="100" onChange={(e) => handleCapacityInput(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-800 outline-none focus:border-[#0f2a4a] focus:ring-2 focus:ring-sky-100 [&::-webkit-inner-spin-button]:opacity-100 [&::-webkit-inner-spin-button]:appearance-auto appearance-auto" />
+                      <div className="absolute inset-y-0 right-8 flex items-center pointer-events-none text-slate-500 text-xs font-bold bg-white pl-1">{capacityUnit}</div>
                     </div>
                     <p className="mt-2 text-[9px] italic text-slate-500">Max: 500 kW per APERC</p>
                   </div>
@@ -287,8 +286,7 @@ export default function CommercialView() {
                   </div>
                   <div className="mt-2">
                     <div className="relative">
-                      <input type="number" value={inputs.costPerKwRs} placeholder="45000" onChange={(e) => updateInput('costPerKwRs', e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-800 outline-none focus:border-[#0f2a4a] focus:ring-2 focus:ring-sky-100" />
-                      <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none text-slate-500 text-xs">▼</div>
+                      <input type="number" value={inputs.costPerKwRs} placeholder="45000" onChange={(e) => updateInput('costPerKwRs', e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-800 outline-none focus:border-[#0f2a4a] focus:ring-2 focus:ring-sky-100 [&::-webkit-inner-spin-button]:opacity-100 [&::-webkit-inner-spin-button]:appearance-auto appearance-auto" />
                     </div>
                     <p className="mt-2 text-[9px] italic leading-tight text-slate-500">Market benchmark Apr 2024 ~₹45,000/kW. Includes panels, inverter, mounting, installation.</p>
                   </div>
@@ -300,8 +298,7 @@ export default function CommercialView() {
                   </div>
                   <div className="mt-2">
                     <div className="relative">
-                      <input type="number" value={inputs.peakSunHours} placeholder="5.26" onChange={(e) => updateInput('peakSunHours', e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-800 outline-none focus:border-[#0f2a4a] focus:ring-2 focus:ring-sky-100" />
-                      <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none text-slate-500 text-xs">▼</div>
+                      <input type="number" value={inputs.peakSunHours} placeholder="5.26" onChange={(e) => updateInput('peakSunHours', e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-800 outline-none focus:border-[#0f2a4a] focus:ring-2 focus:ring-sky-100 [&::-webkit-inner-spin-button]:opacity-100 [&::-webkit-inner-spin-button]:appearance-auto appearance-auto" />
                     </div>
                     <p className="mt-2 text-[9px] italic leading-tight text-slate-500">Auto-fetched from NASA POWER API on state selection. Edit to use a site-specific value.</p>
                   </div>
@@ -317,8 +314,7 @@ export default function CommercialView() {
                   </div>
                   <div className="mt-2">
                     <div className="relative">
-                      <input type="number" value={inputs.tariffRs} placeholder="7.50" onChange={(e) => updateInput('tariffRs', e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-800 outline-none focus:border-[#0f2a4a] focus:ring-2 focus:ring-sky-100" />
-                      <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none text-slate-500 text-xs">▼</div>
+                      <input type="number" value={inputs.tariffRs} placeholder="7.50" onChange={(e) => updateInput('tariffRs', e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-800 outline-none focus:border-[#0f2a4a] focus:ring-2 focus:ring-sky-100 [&::-webkit-inner-spin-button]:opacity-100 [&::-webkit-inner-spin-button]:appearance-auto appearance-auto" />
                     </div>
                     <p className="mt-2 text-[9px] italic text-slate-500">⚠️ APERC commercial tariff — verify from DISCOM bill</p>
                   </div>
@@ -331,8 +327,7 @@ export default function CommercialView() {
                   </div>
                   <div className="mt-2">
                     <div className="relative">
-                      <input type="number" value={inputs.exportRateRs} placeholder="0.00" onChange={(e) => updateInput('exportRateRs', e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-800 outline-none focus:border-[#0f2a4a] focus:ring-2 focus:ring-sky-100" />
-                      <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none text-slate-500 text-xs">▼</div>
+                      <input type="number" value={inputs.exportRateRs} placeholder="0.00" onChange={(e) => updateInput('exportRateRs', e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-800 outline-none focus:border-[#0f2a4a] focus:ring-2 focus:ring-sky-100 [&::-webkit-inner-spin-button]:opacity-100 [&::-webkit-inner-spin-button]:appearance-auto appearance-auto" />
                     </div>
                     <p className="mt-2 text-[9px] italic leading-tight text-slate-500">Surplus at DISCOM FIT set by APERC — verify current year APERC order.</p>
                   </div>
