@@ -28,9 +28,9 @@ type FieldProps = {
 
 function Field({ label, value, placeholder, onChange, helper, isBlueBorder }: FieldProps) {
   return (
-    <div>
+    <div className="flex flex-col h-full">
       <label className="text-[10px] font-bold uppercase text-slate-500">{label}</label>
-      <div className="relative mt-2">
+      <div className="relative mt-2 flex-grow">
         <input
           type="number"
           min="0"
@@ -148,7 +148,7 @@ export default function CommercialView() {
     <div className="space-y-6 pb-10 relative">
       
       {/* Top Warning Banner */}
-      <div className="mt-4 rounded-xl border border-[#fde68a] bg-[#fffbeb] p-4 text-xs leading-relaxed text-[#92400e] shadow-sm flex items-start gap-2">
+      <div className="mt-4 rounded-xl border border-[#fde68a] bg-[#fffbeb] p-4 text-xs leading-relaxed text-[#92400e] shadow-sm flex flex-col sm:flex-row items-start gap-2">
         <span className="text-[#b45309] mt-0.5 font-bold">⚠️</span>
         <p>
           <strong className="text-[#713f12]">Important:</strong> All pre-filled values (tariffs, surplus rates, OA charges) are sourced from official SERC orders and MNRE/PIB notifications. However, net metering tariffs and SERC rates change every financial year. You must verify the current rate from your state's official SERC website before making any financial commitments. Accelerated Depreciation (AD 40%) and GST (5%) are central government rules and do not change state-by-state.
@@ -158,8 +158,8 @@ export default function CommercialView() {
       <p className="text-sm font-bold text-slate-700">Your details,</p>
 
       {/* SECTION 1: Top Inputs & Facility Usage */}
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm xl:col-span-4 h-full flex flex-col">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-4 h-full flex flex-col">
           <label className="text-xs font-bold uppercase text-slate-800">State/UT</label>
           <div className="relative mt-2">
             <select
@@ -184,12 +184,13 @@ export default function CommercialView() {
           </div>
         </div>
 
-        <div className="rounded-2xl border-[1.5px] border-[#38bdf8] bg-white p-6 shadow-sm xl:col-span-8">
-          <h4 className="mb-5 text-sm font-bold uppercase text-[#0f2a4a]">
-            YOUR FACILITY'S ELECTRICITY USAGE <span className="normal-case font-normal text-slate-500">(optional — auto-sizes system)</span>
+        <div className="rounded-2xl border-[1.5px] border-[#38bdf8] bg-white p-5 md:p-6 shadow-sm lg:col-span-8">
+          <h4 className="mb-5 text-sm font-bold uppercase text-[#0f2a4a] flex flex-col sm:flex-row sm:items-center sm:gap-2">
+            YOUR FACILITY'S ELECTRICITY USAGE 
+            <span className="normal-case font-normal text-slate-500 mt-1 sm:mt-0">(optional — auto-sizes system)</span>
           </h4>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <div className="flex flex-col justify-between">
+            <div className="flex flex-col justify-between h-full">
               <Field
                 label="Monthly Consumption (KWH)"
                 value={inputs.monthlyConsumptionKwh}
@@ -207,7 +208,7 @@ export default function CommercialView() {
               </button>
             </div>
             
-            <div className="flex flex-col justify-between">
+            <div className="flex flex-col justify-between h-full">
               <Field
                 label="Monthly Electricity Bill (Rs.)"
                 value={inputs.monthlyBillRs}
@@ -226,7 +227,7 @@ export default function CommercialView() {
                 className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-[#fde68a] bg-[#fffbeb] py-3 text-sm font-bold text-[#92400e] transition hover:bg-[#fef3c7] disabled:opacity-80"
               >
                 <Upload size={16} className={isUploading ? "animate-pulse" : ""} /> 
-                {isUploading ? 'Extracting Data...' : 'Upload Electricity Bill'}
+                <span className="truncate">{isUploading ? 'Extracting Data...' : 'Upload Electricity Bill'}</span>
               </button>
             </div>
           </div>
@@ -236,9 +237,9 @@ export default function CommercialView() {
       {error && <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{error}</div>}
 
       {!hasCalculated && (
-        <div className="flex items-center gap-3 bg-slate-800 text-white p-4 rounded-xl shadow-md animate-pulse mt-6">
-          <AlertCircle size={20} className="text-sky-400" />
-          <p className="text-sm font-semibold">Viewing Sample Data (100 kW System). Upload your bill or calculate below to see actual ROI.</p>
+        <div className="flex items-start sm:items-center gap-3 bg-slate-800 text-white p-4 rounded-xl shadow-md animate-pulse mt-6">
+          <AlertCircle size={20} className="text-sky-400 shrink-0 mt-0.5 sm:mt-0" />
+          <p className="text-xs sm:text-sm font-semibold">Viewing Sample Data (100 kW System). Upload your bill or calculate below to see actual ROI.</p>
         </div>
       )}
 
@@ -246,80 +247,109 @@ export default function CommercialView() {
       <div className="space-y-6">
         
         {/* SECTION 2: System, Tariff & O&M Grid */}
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 mt-6">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm xl:col-span-8">
-            <h4 className="mb-5 text-sm font-bold uppercase text-slate-800">SYSTEM & SITE</h4>
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-              
-              <div>
-                <label className="text-[10px] font-bold uppercase text-slate-500 flex items-center gap-1">SYSTEM CAPACITY: <span className="normal-case font-normal italic text-slate-400">auto-filled or manual</span></label>
-                <div className="mt-2 mb-3 flex w-24 rounded-full border border-slate-200 bg-slate-100 p-1 shadow-inner">
-                  <button 
-                    onClick={() => setCapacityUnit('kW')} 
-                    className={`flex-1 rounded-full py-1 text-xs font-bold transition-all ${capacityUnit === 'kW' ? 'bg-[#0f2a4a] text-white shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
-                  >kW</button>
-                  <button 
-                    onClick={() => setCapacityUnit('MW')} 
-                    className={`flex-1 rounded-full py-1 text-xs font-bold transition-all ${capacityUnit === 'MW' ? 'bg-[#0f2a4a] text-white shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
-                  >MW</button>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 mt-6">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 md:p-6 shadow-sm lg:col-span-8 flex flex-col justify-between">
+            <div>
+              <h4 className="mb-5 text-sm font-bold uppercase text-slate-800">SYSTEM & SITE</h4>
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-3 items-start">
+                
+                {/* Repaired spacing by using flex-col and flex-1 instead of hardcoded mt-[52px] */}
+                <div className="flex flex-col h-full">
+                  <div className="flex-1">
+                    <label className="text-[10px] font-bold uppercase text-slate-500 flex flex-col sm:flex-row sm:items-center gap-1">
+                      SYSTEM CAPACITY: <span className="normal-case font-normal italic text-slate-400">auto-filled or manual</span>
+                    </label>
+                    <div className="mt-2 mb-3 flex w-full max-w-[120px] rounded-full border border-slate-200 bg-slate-100 p-1 shadow-inner">
+                      <button 
+                        onClick={() => setCapacityUnit('kW')} 
+                        className={`flex-1 rounded-full py-1 text-xs font-bold transition-all ${capacityUnit === 'kW' ? 'bg-[#0f2a4a] text-white shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
+                      >kW</button>
+                      <button 
+                        onClick={() => setCapacityUnit('MW')} 
+                        className={`flex-1 rounded-full py-1 text-xs font-bold transition-all ${capacityUnit === 'MW' ? 'bg-[#0f2a4a] text-white shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
+                      >MW</button>
+                    </div>
+                  </div>
+                  <div>
+                    <div className="relative">
+                      <input type="number" value={displayCapacityValue} placeholder="100" onChange={(e) => handleCapacityInput(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-800 outline-none focus:border-[#0f2a4a] focus:ring-2 focus:ring-sky-100" />
+                      <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none text-slate-500 text-xs font-bold">{capacityUnit}</div>
+                    </div>
+                    <p className="mt-2 text-[9px] italic text-slate-500">Max: 500 kW per APERC</p>
+                  </div>
                 </div>
-                <div className="relative">
-                  <input type="number" value={displayCapacityValue} placeholder="100" onChange={(e) => handleCapacityInput(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-800 outline-none focus:border-[#0f2a4a] focus:ring-2 focus:ring-sky-100" />
-                  <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none text-slate-500 text-xs font-bold">{capacityUnit}</div>
-                </div>
-                <p className="mt-2 text-[9px] italic text-slate-500">Max: 500 kW per APERC</p>
-              </div>
 
-              <div>
-                <label className="text-[10px] font-bold uppercase text-slate-500 flex items-center gap-1">COST PER KW (Rs.): <span className="normal-case font-normal italic text-slate-400">edit if you have a quote</span></label>
-                <div className="relative mt-[52px]">
-                  <input type="number" value={inputs.costPerKwRs} placeholder="45000" onChange={(e) => updateInput('costPerKwRs', e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-800 outline-none focus:border-[#0f2a4a] focus:ring-2 focus:ring-sky-100" />
-                  <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none text-slate-500 text-xs">▼</div>
+                <div className="flex flex-col h-full">
+                  <div className="flex-1">
+                    <label className="text-[10px] font-bold uppercase text-slate-500 flex flex-col sm:flex-row sm:items-center gap-1">
+                      COST PER KW (Rs.): <span className="normal-case font-normal italic text-slate-400">edit if you have a quote</span>
+                    </label>
+                  </div>
+                  <div className="mt-2">
+                    <div className="relative">
+                      <input type="number" value={inputs.costPerKwRs} placeholder="45000" onChange={(e) => updateInput('costPerKwRs', e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-800 outline-none focus:border-[#0f2a4a] focus:ring-2 focus:ring-sky-100" />
+                      <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none text-slate-500 text-xs">▼</div>
+                    </div>
+                    <p className="mt-2 text-[9px] italic leading-tight text-slate-500">Market benchmark Apr 2024 ~₹45,000/kW. Includes panels, inverter, mounting, installation.</p>
+                  </div>
                 </div>
-                <p className="mt-2 text-[9px] italic leading-tight text-slate-500">Market benchmark Apr 2024 ~₹45,000/kW. Includes panels, inverter, mounting, installation.</p>
-              </div>
 
-              <div>
-                <label className="text-[10px] font-bold uppercase text-slate-500">PEAK SUN HOURS / DAY</label>
-                <div className="relative mt-[52px]">
-                  <input type="number" value={inputs.peakSunHours} placeholder="5.26" onChange={(e) => updateInput('peakSunHours', e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-800 outline-none focus:border-[#0f2a4a] focus:ring-2 focus:ring-sky-100" />
-                  <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none text-slate-500 text-xs">▼</div>
+                <div className="flex flex-col h-full">
+                  <div className="flex-1">
+                    <label className="text-[10px] font-bold uppercase text-slate-500">PEAK SUN HOURS / DAY</label>
+                  </div>
+                  <div className="mt-2">
+                    <div className="relative">
+                      <input type="number" value={inputs.peakSunHours} placeholder="5.26" onChange={(e) => updateInput('peakSunHours', e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-800 outline-none focus:border-[#0f2a4a] focus:ring-2 focus:ring-sky-100" />
+                      <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none text-slate-500 text-xs">▼</div>
+                    </div>
+                    <p className="mt-2 text-[9px] italic leading-tight text-slate-500">Auto-fetched from NASA POWER API on state selection. Edit to use a site-specific value.</p>
+                  </div>
                 </div>
-                <p className="mt-2 text-[9px] italic leading-tight text-slate-500">Auto-fetched from NASA POWER API on state selection. Edit to use a site-specific value.</p>
-              </div>
 
-              <div className="col-span-1 md:col-span-3 my-2 h-[1px] bg-slate-100"></div>
+                <div className="col-span-1 md:col-span-3 my-2 h-[1px] bg-slate-100 hidden md:block"></div>
 
-              <Field label="SELF CONSUMPTION (% OF GENERATION)" value={inputs.selfConsumptionPercent} placeholder="100" onChange={(v) => updateInput('selfConsumptionPercent', v)} helper="% of solar generated that is directly used on-site (not fed to grid). Remainder is exported." />
-              
-              <div>
-                <label className="text-[10px] font-bold uppercase text-slate-500">ELECTRICITY & TARIFF<br/><span className="font-bold text-slate-800">YOUR HT COMMERCIAL TARIFF (Rs. / KWH)</span></label>
-                <div className="relative mt-2">
-                  <input type="number" value={inputs.tariffRs} placeholder="7.50" onChange={(e) => updateInput('tariffRs', e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-800 outline-none focus:border-[#0f2a4a] focus:ring-2 focus:ring-sky-100" />
-                  <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none text-slate-500 text-xs">▼</div>
+                <Field label="SELF CONSUMPTION (% OF GENERATION)" value={inputs.selfConsumptionPercent} placeholder="100" onChange={(v) => updateInput('selfConsumptionPercent', v)} helper="% of solar generated that is directly used on-site (not fed to grid). Remainder is exported." />
+                
+                <div className="flex flex-col h-full">
+                  <div className="flex-1">
+                    <label className="text-[10px] font-bold uppercase text-slate-500">ELECTRICITY & TARIFF<br/><span className="font-bold text-slate-800">YOUR HT COMMERCIAL TARIFF (Rs. / KWH)</span></label>
+                  </div>
+                  <div className="mt-2">
+                    <div className="relative">
+                      <input type="number" value={inputs.tariffRs} placeholder="7.50" onChange={(e) => updateInput('tariffRs', e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-800 outline-none focus:border-[#0f2a4a] focus:ring-2 focus:ring-sky-100" />
+                      <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none text-slate-500 text-xs">▼</div>
+                    </div>
+                    <p className="mt-2 text-[9px] italic text-slate-500">⚠️ APERC commercial tariff — verify from DISCOM bill</p>
+                  </div>
                 </div>
-                <p className="mt-2 text-[9px] italic text-slate-500">⚠️ APERC commercial tariff — verify from DISCOM bill</p>
-              </div>
 
-              <div>
-                <label className="text-[10px] font-bold uppercase text-slate-500"><br/>SURPLUS EXPORT CASH RATE (Rs./KWH)</label>
-                <div className="relative mt-2">
-                  <input type="number" value={inputs.exportRateRs} placeholder="0.00" onChange={(e) => updateInput('exportRateRs', e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-800 outline-none focus:border-[#0f2a4a] focus:ring-2 focus:ring-sky-100" />
-                  <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none text-slate-500 text-xs">▼</div>
+                <div className="flex flex-col h-full">
+                  <div className="flex-1">
+                    <label className="text-[10px] font-bold uppercase text-slate-500 hidden md:block"><br/>SURPLUS EXPORT CASH RATE (Rs./KWH)</label>
+                    <label className="text-[10px] font-bold uppercase text-slate-500 md:hidden">SURPLUS EXPORT CASH RATE (Rs./KWH)</label>
+                  </div>
+                  <div className="mt-2">
+                    <div className="relative">
+                      <input type="number" value={inputs.exportRateRs} placeholder="0.00" onChange={(e) => updateInput('exportRateRs', e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-800 outline-none focus:border-[#0f2a4a] focus:ring-2 focus:ring-sky-100" />
+                      <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none text-slate-500 text-xs">▼</div>
+                    </div>
+                    <p className="mt-2 text-[9px] italic leading-tight text-slate-500">Surplus at DISCOM FIT set by APERC — verify current year APERC order.</p>
+                  </div>
                 </div>
-                <p className="mt-2 text-[9px] italic leading-tight text-slate-500">Surplus at DISCOM FIT set by APERC — verify current year APERC order.</p>
               </div>
             </div>
-            <button onClick={calculate} className="w-full mt-6 flex items-center justify-center gap-2 rounded-xl bg-[#0f2a4a] py-3.5 text-sm font-bold text-white transition hover:bg-[#1e3a8a] shadow-md">
+            
+            <button onClick={calculate} className="w-full mt-8 md:mt-6 flex items-center justify-center gap-2 rounded-xl bg-[#0f2a4a] py-3.5 text-sm font-bold text-white transition hover:bg-[#1e3a8a] shadow-md">
               <Calculator size={18} /> Update Calculation
             </button>
           </div>
 
-          <div className="flex flex-col gap-4 xl:col-span-4">
-            <div className="flex flex-1 flex-col justify-center rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="flex flex-col gap-4 lg:col-span-4">
+            <div className="flex flex-1 flex-col justify-center rounded-2xl border border-slate-200 bg-white p-5 md:p-6 shadow-sm">
               <h4 className="mb-4 text-sm font-bold uppercase text-slate-800">O&M</h4>
               <label className="mb-5 flex cursor-pointer items-center gap-3 text-xs font-bold text-slate-700">
-                <div onClick={handleOMToggle} className={`flex h-5 w-5 items-center justify-center rounded-full text-white transition ${includeOM ? 'bg-[#0f2a4a]' : 'bg-slate-300'}`}>
+                <div onClick={handleOMToggle} className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-white transition ${includeOM ? 'bg-[#0f2a4a]' : 'bg-slate-300'}`}>
                   <Check size={14} />
                 </div>
                 INCLUDE ANNUAL O&M COST
@@ -329,10 +359,10 @@ export default function CommercialView() {
               </div>
             </div>
             <div className="flex items-center gap-4 rounded-2xl border border-[#bbf7d0] bg-[#f0fdf4] p-4 shadow-sm">
-              <div className="rounded-full bg-[#dcfce7] p-3">
+              <div className="rounded-full bg-[#dcfce7] p-3 shrink-0">
                 <Leaf className="text-[#16a34a]" size={26} />
               </div>
-              <p className="text-[10px] leading-snug text-[#14532d]">
+              <p className="text-[10px] sm:text-xs leading-snug text-[#14532d]">
                 <span className="font-bold">{displayMetrics.co2TonnesPerYear} tonnes/yr</span> CO₂ saved each year<br />
                 <span className="font-bold text-sm">{displayMetrics.co2TonnesLifetime}</span> tonnes over <span className="font-bold">25 yrs = {displayMetrics.treesEquivalent.toLocaleString('en-IN')} trees</span> equiv.
               </p>
@@ -340,41 +370,40 @@ export default function CommercialView() {
           </div>
         </div>
 
-        {/* SECTION 3: Quick Stats */}
-        <div className="grid grid-cols-2 gap-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-slate-100">
+        {/* SECTION 3: Quick Stats (Refactored to 1px grid gap border for perfect responsiveness) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[1px] bg-slate-200 border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
           {[
             ['Payback Period', `${displayMetrics.paybackYears} yrs`, 'Energy Savings - O&M', 'text-blue-100'],
             ['Year 1 Savings', formatLakhs(displayMetrics.yearOneSavings), `12.7% on total capex`, 'text-purple-100'],
             ['25-Year Savings', formatLakhs(displayMetrics.lifetimeSavings), 'Total lifetime benefit', 'text-orange-100'],
             ['Year 1 Generation', `${(displayMetrics.yearOneGenerationKwh / 1000).toFixed(1)} MWh/yr`, 'At 0.75 PR, no degradation', 'text-green-100'],
           ].map(([label, value, note, svgColor]) => (
-            <div key={label} className="relative p-6">
+            <div key={label} className="relative p-5 md:p-6 bg-white h-full">
               <p className="mb-1 text-[11px] font-bold uppercase text-slate-500">{label}</p>
               <div className="mb-1 flex items-center gap-2">
-                <TrendingUp size={16} className="text-green-500" />
-                <p className="text-xl font-extrabold text-slate-800">{value}</p>
+                <TrendingUp size={16} className="text-green-500 shrink-0" />
+                <p className="text-lg md:text-xl font-extrabold text-slate-800">{value}</p>
               </div>
-              <p className="mt-2 text-sm font-semibold text-slate-800">{note}</p>
+              <p className="mt-2 text-xs md:text-sm font-semibold text-slate-800">{note}</p>
               <svg className={`absolute right-4 top-6 h-8 w-16 ${svgColor}`} viewBox="0 0 100 30" fill="currentColor"><path d="M0 30 L0 15 Q15 5 30 15 T60 10 T100 20 L100 30 Z" /></svg>
             </div>
           ))}
         </div>
 
-        <div className="rounded-xl border border-[#fde68a] bg-[#fffbeb] py-3 text-center text-sm font-bold text-[#92400e] shadow-sm">
+        <div className="rounded-xl border border-[#fde68a] bg-[#fffbeb] p-3 text-center text-xs md:text-sm font-bold text-[#92400e] shadow-sm">
           Net Billing — self @₹{inputs.tariffRs || '7.50'}/kWh, surplus @₹{inputs.exportRateRs || '0.00'}/kWh cash
         </div>
 
         {/* SECTION 4: Charts */}
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
           {/* Incentive Breakdown */}
-          <div className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm xl:col-span-7">
+          <div className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 md:p-6 shadow-sm xl:col-span-7">
             <h4 className="mb-1 text-sm font-bold text-slate-800">Year 1 Incentive Breakdown</h4>
             <p className="mb-6 text-[10px] italic text-slate-500">Energy savings + export credit breakdown</p>
-            <div className="flex flex-col items-center justify-between gap-6 md:flex-row">
-              <div className="flex items-center gap-6">
+            <div className="flex flex-col items-center justify-between gap-6 lg:flex-row">
+              <div className="flex flex-col sm:flex-row items-center gap-6 w-full lg:w-auto">
                 
-                <div className="relative h-36 w-36">
-                  {/* Dynamic key added here to force re-spin on data change */}
+                <div className="relative h-36 w-36 shrink-0">
                   <ResponsiveContainer width="100%" height="100%" minWidth={1}>
                     <PieChart key={displayMetrics.grossCost + displayMetrics.yearOneSavings}>
                       <Pie
@@ -390,18 +419,19 @@ export default function CommercialView() {
                   </ResponsiveContainer>
                 </div>
 
-                <div className="space-y-3">
+                <div className="space-y-3 w-full sm:w-auto flex flex-row sm:flex-col justify-center gap-4 sm:gap-0">
                   <div className="flex items-center gap-2">
-                    <div className="h-4 w-4 rounded-sm bg-[#8ba3b8]"></div>
-                    <p className="text-[10px] font-semibold italic leading-tight text-slate-600">Export Credit<br />(Tier 2)</p>
+                    <div className="h-4 w-4 shrink-0 rounded-sm bg-[#8ba3b8]"></div>
+                    <p className="text-[10px] font-semibold italic leading-tight text-slate-600">Export Credit<br className="hidden sm:block" />(Tier 2)</p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <div className="h-4 w-4 rounded-sm bg-[#0f2a4a]"></div>
-                    <p className="text-[10px] font-bold leading-tight text-slate-800">Self-Consumed<br />(Tier 1)</p>
+                    <div className="h-4 w-4 shrink-0 rounded-sm bg-[#0f2a4a]"></div>
+                    <p className="text-[10px] font-bold leading-tight text-slate-800">Self-Consumed<br className="hidden sm:block" />(Tier 1)</p>
                   </div>
                 </div>
               </div>
-              <div className="w-full flex-1 rounded-xl border border-slate-100 bg-slate-50 p-1">
+              
+              <div className="w-full lg:flex-1 rounded-xl border border-slate-100 bg-slate-50 p-1">
                 {[
                   ['Energy Savings (self-consumed)', formatLakhs(displayMetrics.selfConsumedSavings)],
                   ['Export / Metering Credit', formatLakhs(displayMetrics.exportCredit)],
@@ -424,13 +454,12 @@ export default function CommercialView() {
           </div>
 
           {/* Generation Mix */}
-          <div className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm xl:col-span-5">
+          <div className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 md:p-6 shadow-sm xl:col-span-5">
             <h4 className="mb-1 text-sm font-bold text-slate-800">Generation Mix</h4>
             <p className="mb-6 text-[10px] italic text-slate-500">Self-consumed vs exported</p>
-            <div className="flex flex-1 items-center justify-center gap-8">
+            <div className="flex flex-col sm:flex-row flex-1 items-center justify-center gap-6 md:gap-8">
               
-              <div className="relative h-36 w-36">
-                {/* Dynamic key added here to force re-spin on data change */}
+              <div className="relative h-36 w-36 shrink-0">
                 <ResponsiveContainer width="100%" height="100%" minWidth={1}>
                   <PieChart key={selfConsumption + exportShare + displayMetrics.systemSizeKw}>
                     <Pie
@@ -446,36 +475,37 @@ export default function CommercialView() {
                 </ResponsiveContainer>
               </div>
 
-              <div className="space-y-4">
-                <div className="flex items-center gap-3">
-                  <div className="h-4 w-4 rounded-sm bg-[#8ba3b8]"></div>
-                  <p className="text-xs font-semibold text-slate-600">Exported</p>
+              <div className="flex flex-row sm:flex-col gap-4 sm:gap-4 w-full sm:w-auto justify-center">
+                <div className="flex items-center gap-2 md:gap-3">
+                  <div className="h-4 w-4 shrink-0 rounded-sm bg-[#8ba3b8]"></div>
+                  <p className="text-[10px] md:text-xs font-semibold text-slate-600">Exported</p>
                 </div>
-                <div className="flex items-center gap-3">
-                  <div className="h-4 w-4 rounded-sm bg-[#0f2a4a]"></div>
-                  <p className="text-xs font-bold text-slate-800">Self-Consumed</p>
+                <div className="flex items-center gap-2 md:gap-3">
+                  <div className="h-4 w-4 shrink-0 rounded-sm bg-[#0f2a4a]"></div>
+                  <p className="text-[10px] md:text-xs font-bold text-slate-800">Self-Consumed</p>
                 </div>
               </div>
             </div>
           </div>
 
           {/* Animated Bar Chart */}
-          <div className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm xl:col-span-12">
+          <div className="flex flex-col rounded-2xl border border-slate-200 bg-white p-4 md:p-6 shadow-sm xl:col-span-12 w-full overflow-hidden">
             <div className="mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-start">
               <div>
                 <h4 className="mb-1 text-base font-bold text-slate-800">25-Year Cash Flow Projection</h4>
                 <p className="text-xs italic text-slate-500">4% tariff escalation + 0.6%/yr panel degradation</p>
               </div>
-              <div className="flex rounded-full bg-slate-100 p-1 shadow-inner">
-                <button onClick={() => setChartView('annual')} className={`rounded-full px-5 py-1.5 text-sm font-bold shadow-sm transition-colors ${chartView === 'annual' ? 'bg-white text-slate-800' : 'text-slate-500 hover:text-slate-800'}`}>Annual</button>
-                <button onClick={() => setChartView('cumulative')} className={`rounded-full px-5 py-1.5 text-sm font-bold shadow-sm transition-colors ${chartView === 'cumulative' ? 'bg-[#fde68a] text-[#92400e]' : 'text-slate-500 hover:text-slate-800'}`}>Cummulative</button>
+              <div className="flex self-start rounded-full bg-slate-100 p-1 shadow-inner w-full md:w-auto">
+                <button onClick={() => setChartView('annual')} className={`flex-1 md:flex-none rounded-full px-3 md:px-5 py-1.5 text-xs md:text-sm font-bold shadow-sm transition-colors ${chartView === 'annual' ? 'bg-white text-slate-800' : 'text-slate-500 hover:text-slate-800'}`}>Annual</button>
+                <button onClick={() => setChartView('cumulative')} className={`flex-1 md:flex-none rounded-full px-3 md:px-5 py-1.5 text-xs md:text-sm font-bold shadow-sm transition-colors ${chartView === 'cumulative' ? 'bg-[#fde68a] text-[#92400e]' : 'text-slate-500 hover:text-slate-800'}`}>Cumulative</button>
               </div>
             </div>
-            <div className="mt-4 h-72 min-h-[250px] w-full">
+            {/* -ml-4 on small screens shifts the Y-axis slightly left to save space */}
+            <div className="mt-4 h-64 md:h-72 min-h-[250px] w-full -ml-4 md:ml-0">
               <ResponsiveContainer width="100%" height="100%" minWidth={1}>
-                <BarChart data={displayMetrics.cashFlow} margin={{ top: 10, right: 0, left: -20, bottom: 0 }}>
-                  <XAxis dataKey="year" axisLine={{ stroke: '#e2e8f0' }} tickLine={false} tick={{ fontSize: 12, fill: '#64748b' }} interval={1} />
-                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748b' }} tickFormatter={(val) => chartView === 'annual' ? `₹${Math.round(val / 100000)}L` : `₹${Math.round(val / 100000)}L`} />
+                <BarChart data={displayMetrics.cashFlow} margin={{ top: 10, right: 0, left: 0, bottom: 0 }}>
+                  <XAxis dataKey="year" axisLine={{ stroke: '#e2e8f0' }} tickLine={false} tick={{ fontSize: 10, fill: '#64748b' }} interval="preserveStartEnd" minTickGap={10} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#64748b' }} tickFormatter={(val) => `₹${Math.round(val / 100000)}L`} width={45} />
                   <Tooltip cursor={{ fill: '#f1f5f9' }} contentStyle={{ borderRadius: '12px', border: '1px solid #e2e8f0', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }} formatter={(value: any) => value ? [formatLakhs(Number(value)), chartView === 'annual' ? 'Annual Savings' : 'Cumulative Savings'] : ['', '']} />
                   <Bar dataKey={chartView === 'annual' ? 'annualSavings' : 'cumulativeSavings'} radius={[3, 3, 0, 0]} isAnimationActive={true} animationDuration={1000} animationEasing="ease-out">
                     {displayMetrics.cashFlow.map((entry) => (
@@ -485,59 +515,62 @@ export default function CommercialView() {
                 </BarChart>
               </ResponsiveContainer>
             </div>
-            <div className="flex items-center gap-6 mt-4 ml-10">
+            <div className="flex items-center gap-4 md:gap-6 mt-4 ml-2 md:ml-10">
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 bg-[#8ba3b8] rounded-sm"></div>
-                <span className="text-[9px] text-slate-500 font-semibold">Payback Point</span>
+                <div className="w-2 h-2 md:w-3 md:h-3 bg-[#8ba3b8] shrink-0 rounded-sm"></div>
+                <span className="text-[9px] md:text-[10px] text-slate-500 font-semibold">Payback Point</span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 bg-[#0f2a4a] rounded-sm"></div>
-                <span className="text-[9px] text-slate-500 font-semibold">{chartView === 'annual' ? 'Annual Savings (Rs.)' : 'Cumulative Savings (Rs.)'}</span>
+                <div className="w-2 h-2 md:w-3 md:h-3 bg-[#0f2a4a] shrink-0 rounded-sm"></div>
+                <span className="text-[9px] md:text-[10px] text-slate-500 font-semibold">{chartView === 'annual' ? 'Annual Savings (Rs.)' : 'Cumulative Savings (Rs.)'}</span>
               </div>
             </div>
           </div>
         </div>
 
         {/* SECTION 5: 10-Year Table (Blue Border) */}
-        <div className="overflow-x-auto rounded-2xl border-[1.5px] border-[#38bdf8] bg-white p-6 shadow-sm mt-4">
+        <div className="rounded-2xl border-[1.5px] border-[#38bdf8] bg-white p-4 md:p-6 shadow-sm mt-4 w-full overflow-hidden">
           <h4 className="mb-1 text-sm font-bold text-[#0f2a4a]">Year-by-Year Projection (First 10 Years)</h4>
-          <p className="mb-6 text-[10px] font-semibold text-slate-500">▲ Highlighted row = payback year</p>
-          <table className="w-full min-w-[700px] border-collapse text-left">
-            <thead>
-              <tr className="bg-[#0f2a4a] text-xs tracking-wide text-white">
-                <th className="rounded-tl-xl p-4 font-bold">Yr</th>
-                <th className="p-4 font-bold">Gen (MWh)</th>
-                <th className="p-4 font-bold">Tier 1 (Self)</th>
-                <th className="p-4 font-bold">Tier 2 (Export)</th>
-                <th className="p-4 font-bold">O&M</th>
-                <th className="p-4 font-bold">Year Net</th>
-                <th className="rounded-tr-xl p-4 font-bold">Cumulative</th>
-              </tr>
-            </thead>
-            <tbody className="text-xs font-semibold text-slate-700">
-              {displayMetrics.cashFlow.slice(0, 10).map((row) => {
-                const reachedPayback = row.yearNumber === Math.ceil(displayMetrics.paybackYears);
-                return (
-                  <tr key={row.year} className={reachedPayback ? 'border-b border-blue-100 bg-[#eff6ff]' : 'border-b border-slate-100 hover:bg-slate-50'}>
-                    <td className={`p-4 ${reachedPayback ? 'font-bold text-[#0f2a4a]' : ''}`}>{row.yearNumber}</td>
-                    <td className={`p-4 ${reachedPayback ? 'font-bold text-[#0f2a4a]' : ''}`}>{(row.generationKwh / 1000).toFixed(1)}</td>
-                    <td className={`p-4 ${reachedPayback ? 'font-bold text-[#0f2a4a]' : 'text-slate-500'}`}>{formatLakhs(row.annualSavings)}</td>
-                    <td className={`p-4 ${reachedPayback ? 'font-bold text-[#0f2a4a]' : 'text-slate-500'}`}>₹0.00L</td>
-                    <td className={`p-4 ${reachedPayback ? 'font-bold' : ''} text-red-500`}>-{formatLakhs(row.oAndM)}</td>
-                    <td className="p-4 font-bold text-slate-800">{formatLakhs(row.annualSavings - row.oAndM)}</td>
-                    <td className={`flex items-center gap-2 p-4 font-bold ${reachedPayback ? 'text-blue-600' : 'text-slate-500'}`}>
-                      {formatLakhs(row.cumulativeSavings)}
-                      {reachedPayback ? <Check size={14} className="text-blue-600"/> : null}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+          <p className="mb-4 md:mb-6 text-[10px] font-semibold text-slate-500">▲ Highlighted row = payback year (Scroll right to see more →)</p>
+          
+          <div className="w-full overflow-x-auto pb-2">
+            <table className="w-full min-w-[700px] border-collapse text-left">
+              <thead>
+                <tr className="bg-[#0f2a4a] text-xs tracking-wide text-white">
+                  <th className="rounded-tl-xl p-3 md:p-4 font-bold whitespace-nowrap">Yr</th>
+                  <th className="p-3 md:p-4 font-bold whitespace-nowrap">Gen (MWh)</th>
+                  <th className="p-3 md:p-4 font-bold whitespace-nowrap">Tier 1 (Self)</th>
+                  <th className="p-3 md:p-4 font-bold whitespace-nowrap">Tier 2 (Export)</th>
+                  <th className="p-3 md:p-4 font-bold whitespace-nowrap">O&M</th>
+                  <th className="p-3 md:p-4 font-bold whitespace-nowrap">Year Net</th>
+                  <th className="rounded-tr-xl p-3 md:p-4 font-bold whitespace-nowrap">Cumulative</th>
+                </tr>
+              </thead>
+              <tbody className="text-xs font-semibold text-slate-700">
+                {displayMetrics.cashFlow.slice(0, 10).map((row) => {
+                  const reachedPayback = row.yearNumber === Math.ceil(displayMetrics.paybackYears);
+                  return (
+                    <tr key={row.year} className={reachedPayback ? 'border-b border-blue-100 bg-[#eff6ff]' : 'border-b border-slate-100 hover:bg-slate-50'}>
+                      <td className={`p-3 md:p-4 ${reachedPayback ? 'font-bold text-[#0f2a4a]' : ''}`}>{row.yearNumber}</td>
+                      <td className={`p-3 md:p-4 ${reachedPayback ? 'font-bold text-[#0f2a4a]' : ''}`}>{(row.generationKwh / 1000).toFixed(1)}</td>
+                      <td className={`p-3 md:p-4 ${reachedPayback ? 'font-bold text-[#0f2a4a]' : 'text-slate-500'}`}>{formatLakhs(row.annualSavings)}</td>
+                      <td className={`p-3 md:p-4 ${reachedPayback ? 'font-bold text-[#0f2a4a]' : 'text-slate-500'}`}>₹0.00L</td>
+                      <td className={`p-3 md:p-4 ${reachedPayback ? 'font-bold' : ''} text-red-500`}>-{formatLakhs(row.oAndM)}</td>
+                      <td className="p-3 md:p-4 font-bold text-slate-800 whitespace-nowrap">{formatLakhs(row.annualSavings - row.oAndM)}</td>
+                      <td className={`flex items-center gap-2 p-3 md:p-4 font-bold whitespace-nowrap ${reachedPayback ? 'text-blue-600' : 'text-slate-500'}`}>
+                        {formatLakhs(row.cumulativeSavings)}
+                        {reachedPayback ? <Check size={14} className="text-blue-600 shrink-0"/> : null}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
 
         {/* SECTION 6: System Information (Blue Border) */}
-        <div className="mt-6 rounded-2xl border-[1.5px] border-[#38bdf8] bg-white p-6 shadow-sm">
+        <div className="mt-6 rounded-2xl border-[1.5px] border-[#38bdf8] bg-white p-4 md:p-6 shadow-sm">
           <h4 className="mb-1 text-base font-bold text-[#0f2a4a]">System Information</h4>
           <p className="mb-4 text-[10px] italic text-slate-500">Technical specifications & assumptions</p>
           <div className="overflow-hidden rounded-xl border border-slate-200">
@@ -551,12 +584,12 @@ export default function CommercialView() {
             ].map(([label, value, Icon], index) => {
               const IconComponent = Icon as LucideIcon;
               return (
-                <div key={label as string} className={`flex flex-col justify-between gap-2 px-5 py-4 md:flex-row md:items-center ${index % 2 ? 'bg-[#f8fafc]' : 'bg-white'} border-b border-slate-100 last:border-b-0`}>
-                  <span className="flex items-center gap-4 text-sm font-medium text-slate-600">
-                    <span className="rounded-full bg-white p-2 shadow-sm ring-1 ring-slate-100"><IconComponent size={16} className="text-[#0f2a4a]" /></span>
+                <div key={label as string} className={`flex flex-col md:flex-row md:items-center justify-between gap-1 md:gap-4 px-4 py-3 md:py-4 ${index % 2 ? 'bg-[#f8fafc]' : 'bg-white'} border-b border-slate-100 last:border-b-0`}>
+                  <span className="flex items-center gap-3 text-xs md:text-sm font-medium text-slate-600">
+                    <span className="rounded-full bg-white p-1.5 md:p-2 shadow-sm ring-1 ring-slate-100 shrink-0"><IconComponent size={14} className="text-[#0f2a4a]" /></span>
                     {label as string}
                   </span>
-                  <span className="text-sm font-bold text-slate-800">{value as string}</span>
+                  <span className="text-xs md:text-sm font-bold text-slate-800 ml-9 md:ml-0 md:text-right">{value as string}</span>
                 </div>
               );
             })}
