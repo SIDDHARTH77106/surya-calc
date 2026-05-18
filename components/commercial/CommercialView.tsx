@@ -11,7 +11,9 @@ import {
   TrendingUp,
   Upload,
   Wrench,
-  Calculator
+  Calculator,
+  BarChart2,
+  Calendar
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis, PieChart, Pie } from 'recharts';
@@ -93,16 +95,51 @@ export default function CommercialView() {
   const [capacityUnit, setCapacityUnit] = useState<'kW' | 'MW'>('kW');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // --- TOKEN TRACKING LOGIC ---
+  const [tokensUsed, setTokensUsed] = useState(0);
+  const [showPaywall, setShowPaywall] = useState(false);
+  const MAX_FREE_USES = 2;
+
+  useEffect(() => {
+    const savedTokens = localStorage.getItem('surya-tokens-used');
+    if (savedTokens) {
+      setTokensUsed(parseInt(savedTokens, 10));
+    }
+  }, []);
+
+  const handleSmartCalculate = () => {
+    if (tokensUsed >= MAX_FREE_USES) {
+      setShowPaywall(true);
+      return;
+    }
+    
+    calculate();
+    const newCount = tokensUsed + 1;
+    setTokensUsed(newCount);
+    localStorage.setItem('surya-tokens-used', newCount.toString());
+  };
+  // -----------------------------
+
   const displayMetrics = hasCalculated && metrics ? metrics : DUMMY_METRICS;
   const selfConsumption = Number(inputs.selfConsumptionPercent || 100);
   const exportShare = Math.max(100 - selfConsumption, 0);
 
   const handleAutoCalculate = () => {
+    if (tokensUsed >= MAX_FREE_USES) {
+      setShowPaywall(true);
+      return;
+    }
+
     if (inputs.monthlyConsumptionKwh) {
       const estimatedKw = Math.round(Number(inputs.monthlyConsumptionKwh) / 120);
       updateInput('systemSizeKw', estimatedKw.toString());
       setCapacityUnit('kW'); 
       calculate(); 
+      
+      // Token deduct here as well
+      const newCount = tokensUsed + 1;
+      setTokensUsed(newCount);
+      localStorage.setItem('surya-tokens-used', newCount.toString());
     }
   };
 
@@ -130,7 +167,7 @@ export default function CommercialView() {
         setCapacityUnit('kW');
         
         setTimeout(() => { 
-          calculate(); 
+          handleSmartCalculate(); 
           setIsUploading(false); 
         }, 300);
       }, 1500);
@@ -146,12 +183,19 @@ export default function CommercialView() {
   return (
     <div className="space-y-6 pb-10 relative">
       
-      {/* Top Warning Banner */}
-      <div className="mt-4 rounded-xl border border-[#fde68a] bg-[#fffbeb] p-4 text-xs leading-relaxed text-[#92400e] shadow-sm flex flex-col sm:flex-row items-start gap-2">
-        <span className="text-[#b45309] mt-0.5 font-bold">⚠️</span>
-        <p>
-          <strong className="text-[#713f12]">Important:</strong> All pre-filled values (tariffs, surplus rates, OA charges) are sourced from official SERC orders and MNRE/PIB notifications. However, net metering tariffs and SERC rates change every financial year. You must verify the current rate from your state's official SERC website before making any financial commitments. Accelerated Depreciation (AD 40%) and GST (5%) are central government rules and do not change state-by-state.
-        </p>
+      {/* Interactive Tooltip Warning Banner instead of fixed text */}
+      <div className="relative mt-4 group inline-flex items-center gap-2 cursor-help">
+        <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#fde68a] text-[#b45309] font-extrabold shadow-sm transition-colors group-hover:bg-[#b45309] group-hover:text-white">
+          !
+        </div>
+        <span className="text-xs font-bold text-slate-500 border-b border-dashed border-slate-400">Important Disclaimer</span>
+        
+        {/* Tooltip Dropdown */}
+        <div className="absolute left-0 top-8 z-50 hidden w-[300px] sm:w-[450px] rounded-xl border border-[#fde68a] bg-[#fffbeb] p-4 text-xs leading-relaxed text-[#92400e] shadow-xl group-hover:block transition-all">
+          <p>
+            <strong className="text-[#713f12]">Important:</strong> All pre-filled values (tariffs, surplus rates, OA charges) are sourced from official SERC orders and MNRE/PIB notifications. However, net metering tariffs and SERC rates change every financial year. You must verify the current rate from your state's official SERC website before making any financial commitments. Accelerated Depreciation (AD 40%) and GST (5%) are central government rules and do not change state-by-state.
+          </p>
+        </div>
       </div>
 
       <p className="text-sm font-bold text-slate-700">Your details,</p>
@@ -252,7 +296,6 @@ export default function CommercialView() {
               <h4 className="mb-5 text-sm font-bold uppercase text-slate-800">SYSTEM & SITE</h4>
               <div className="grid grid-cols-1 gap-6 md:grid-cols-3 items-start">
                 
-                {/* Repaired spacing by using flex-col and flex-1 instead of hardcoded mt-[52px] */}
                 <div className="flex flex-col h-full">
                   <div className="flex-1">
                     <label className="text-[10px] font-bold uppercase text-slate-500 flex flex-col sm:flex-row sm:items-center gap-1">
@@ -334,8 +377,7 @@ export default function CommercialView() {
                 </div>
               </div>
             </div>
-            
-            <button onClick={calculate} className="w-full mt-8 md:mt-6 flex items-center justify-center gap-2 rounded-xl bg-[#0f2a4a] py-3.5 text-sm font-bold text-white transition hover:bg-[#1e3a8a] shadow-md">
+            <button onClick={handleSmartCalculate} className="w-full mt-8 md:mt-6 flex items-center justify-center gap-2 rounded-xl bg-[#0f2a4a] py-3.5 text-sm font-bold text-white transition hover:bg-[#1e3a8a] shadow-md">
               <Calculator size={18} /> Update Calculation
             </button>
           </div>
@@ -365,7 +407,7 @@ export default function CommercialView() {
           </div>
         </div>
 
-        {/* SECTION 3: Quick Stats (Refactored to 1px grid gap border for perfect responsiveness) */}
+        {/* SECTION 3: Quick Stats */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[1px] bg-slate-200 border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
           {[
             ['Payback Period', `${displayMetrics.paybackYears} yrs`, 'Energy Savings - O&M', 'text-blue-100'],
@@ -495,16 +537,16 @@ export default function CommercialView() {
                 <button onClick={() => setChartView('cumulative')} className={`flex-1 md:flex-none rounded-full px-3 md:px-5 py-1.5 text-xs md:text-sm font-bold shadow-sm transition-colors ${chartView === 'cumulative' ? 'bg-[#fde68a] text-[#92400e]' : 'text-slate-500 hover:text-slate-800'}`}>Cumulative</button>
               </div>
             </div>
-            {/* -ml-4 on small screens shifts the Y-axis slightly left to save space */}
+            
             <div className="mt-4 h-64 md:h-72 min-h-[250px] w-full -ml-4 md:ml-0">
               <ResponsiveContainer width="100%" height="100%" minWidth={1}>
                 <BarChart data={displayMetrics.cashFlow} margin={{ top: 10, right: 0, left: 0, bottom: 0 }}>
                   <XAxis dataKey="year" axisLine={{ stroke: '#e2e8f0' }} tickLine={false} tick={{ fontSize: 10, fill: '#64748b' }} interval="preserveStartEnd" minTickGap={10} />
-                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#64748b' }} tickFormatter={(val) => `₹${Math.round(val / 100000)}L`} width={45} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#64748b' }} tickFormatter={(val) => chartView === 'annual' ? `₹${Math.round(val / 1000)}k` : `₹${Math.round(val / 100000)}L`} width={45} />
                   <Tooltip cursor={{ fill: '#f1f5f9' }} contentStyle={{ borderRadius: '12px', border: '1px solid #e2e8f0', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }} formatter={(value: any) => value ? [formatLakhs(Number(value)), chartView === 'annual' ? 'Annual Savings' : 'Cumulative Savings'] : ['', '']} />
                   <Bar dataKey={chartView === 'annual' ? 'annualSavings' : 'cumulativeSavings'} radius={[3, 3, 0, 0]} isAnimationActive={true} animationDuration={1000} animationEasing="ease-out">
-                    {displayMetrics.cashFlow.map((entry) => (
-                      <Cell key={entry.year} fill={entry.isPayback ? '#8ba3b8' : '#0f2a4a'} className="transition-opacity duration-300 hover:opacity-80 cursor-pointer" />
+                    {displayMetrics.cashFlow.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.isPayback ? '#8ba3b8' : '#0f2a4a'} className="transition-opacity duration-300 hover:opacity-80 cursor-pointer" />
                     ))}
                   </Bar>
                 </BarChart>
@@ -592,6 +634,51 @@ export default function CommercialView() {
         </div>
 
       </div>
+
+      {/* 🚀 PREMIUM PAYWALL OVERLAY 🚀 */}
+      {showPaywall && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in">
+          <div className="relative w-full max-w-md overflow-hidden rounded-3xl bg-white p-8 shadow-2xl text-center">
+            
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-tr from-yellow-400 to-yellow-600 shadow-lg shadow-yellow-500/30">
+              <span className="text-2xl">👑</span>
+            </div>
+            
+            <h2 className="mb-2 text-2xl font-extrabold text-slate-800">Limit Reached</h2>
+            <p className="mb-6 text-sm text-slate-500 leading-relaxed">
+              You have used your {MAX_FREE_USES} free calculations. To generate unlimited, highly accurate solar ROI reports and download excel sheets, please upgrade to Premium.
+            </p>
+            
+            <div className="mb-8 rounded-xl bg-slate-50 p-4 border border-slate-100">
+              <div className="flex items-center justify-between font-bold text-slate-800">
+                <span>SuryaCalc Pro Access</span>
+                <span>₹199 <span className="text-xs font-medium text-slate-400 line-through">₹499</span></span>
+              </div>
+              <ul className="mt-4 text-left text-xs font-semibold text-slate-600 space-y-2">
+                <li className="flex items-center gap-2">✓ Unlimited Calculations</li>
+                <li className="flex items-center gap-2">✓ Download Detailed Excel Reports</li>
+                <li className="flex items-center gap-2">✓ Access to Commercial Setup Data</li>
+              </ul>
+            </div>
+
+            <div className="flex flex-col gap-3">
+              <button 
+                onClick={() => alert('Yahan Razorpay gateway khulega!')} 
+                className="w-full rounded-full bg-[#0f2a4a] py-3.5 text-sm font-bold text-white shadow-md hover:bg-[#1e3a8a] transition"
+              >
+                Upgrade to Pro via UPI
+              </button>
+              <button 
+                onClick={() => setShowPaywall(false)} 
+                className="w-full rounded-full py-3.5 text-sm font-bold text-slate-500 hover:bg-slate-50 transition"
+              >
+                Maybe Later
+              </button>
+            </div>
+            
+          </div>
+        </div>
+      )}
     </div>
   );
 }

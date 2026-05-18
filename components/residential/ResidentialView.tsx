@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import {
   Calculator,
   Download,
@@ -83,6 +83,31 @@ export default function ResidentialView() {
   
   const [chartView, setChartView] = useState<'annual' | 'cumulative'>('annual');
   const [isUploading, setIsUploading] = useState(false);
+
+  // --- TOKEN TRACKING LOGIC ADDED HERE ---
+  const [tokensUsed, setTokensUsed] = useState(0);
+  const [showPaywall, setShowPaywall] = useState(false);
+  const MAX_FREE_USES = 2; // Kitni baar free chalega
+
+  useEffect(() => {
+    const savedTokens = localStorage.getItem('surya-tokens-used');
+    if (savedTokens) {
+      setTokensUsed(parseInt(savedTokens, 10));
+    }
+  }, []);
+
+  const handleSmartCalculate = () => {
+    if (tokensUsed >= MAX_FREE_USES) {
+      setShowPaywall(true);
+      return; // Calculation rok do agar token khatam ho gaye
+    }
+    
+    calculate();
+    const newCount = tokensUsed + 1;
+    setTokensUsed(newCount);
+    localStorage.setItem('surya-tokens-used', newCount.toString());
+  };
+  // ----------------------------------------
   
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -159,7 +184,7 @@ export default function ResidentialView() {
             <button type="button" onClick={() => fileInputRef.current?.click()} disabled={isUploading} className="group flex flex-1 items-center justify-between rounded-2xl border border-[#fde68a] bg-[#fffbeb] px-4 py-4 text-[#92400e] shadow-sm transition-colors hover:bg-[#fef3c7] disabled:opacity-80">
               <span className="flex items-center gap-3 text-xs md:text-sm font-bold"><div className="rounded-full bg-[#fde68a] p-2 transition-colors group-hover:bg-[#fcd34d] shrink-0"><Upload size={18} className={isUploading ? "animate-pulse" : ""} /></div> <span className="text-left leading-tight">{isUploading ? 'Extracting...' : 'Upload Electricity Bill'}</span></span> <span className="text-xl font-light">»</span>
             </button>
-            <button type="button" onClick={calculate} className="group flex flex-1 items-center justify-between rounded-2xl border border-[#0f2a4a] bg-[#0f2a4a] px-4 py-4 text-white shadow-sm transition-colors hover:bg-[#1e3a8a]">
+            <button type="button" onClick={handleSmartCalculate} className="group flex flex-1 items-center justify-between rounded-2xl border border-[#0f2a4a] bg-[#0f2a4a] px-4 py-4 text-white shadow-sm transition-colors hover:bg-[#1e3a8a]">
               <span className="flex items-center gap-3 text-xs md:text-sm font-bold"><div className="rounded-full bg-white/10 p-2 shrink-0"><Calculator size={18} /></div> <span className="text-left leading-tight">Calculate ROI</span></span> <span className="text-xl font-light">»</span>
             </button>
             <button type="button" className="group flex flex-1 items-center justify-between rounded-2xl border border-[#fde68a] bg-[#fffbeb] px-4 py-4 text-[#92400e] shadow-sm transition-colors hover:bg-[#fef3c7]">
@@ -254,7 +279,7 @@ export default function ResidentialView() {
             <span className="text-xl md:text-2xl font-light">»</span>
           </button>
           
-          <button type="button" onClick={calculate} className="group flex flex-1 items-center justify-between rounded-2xl border border-[#0f2a4a] bg-[#0f2a4a] px-4 md:px-5 py-4 md:py-6 text-white shadow-sm transition-colors hover:bg-[#1e3a8a]">
+          <button type="button" onClick={handleSmartCalculate} className="group flex flex-1 items-center justify-between rounded-2xl border border-[#0f2a4a] bg-[#0f2a4a] px-4 md:px-5 py-4 md:py-6 text-white shadow-sm transition-colors hover:bg-[#1e3a8a]">
             <span className="flex items-center gap-3 md:gap-4 text-xs md:text-sm font-bold">
               <div className="rounded-full bg-white/10 p-2 shrink-0"><Calculator size={18} /></div> 
               <span className="text-left leading-tight">Calculate ROI</span>
@@ -430,7 +455,7 @@ export default function ResidentialView() {
           </div>
         </div>
 
-        {/* SECTION 4: ROI MILESTONES (Scrollable on Mobile) */}
+        {/* SECTION 4: ROI MILESTONES */}
         <div className="rounded-2xl border border-slate-200 bg-white pt-6 shadow-sm w-full">
           <div className="px-6">
             <h4 className="mb-1 text-sm font-bold text-slate-800">ROI Milestones</h4>
@@ -494,6 +519,51 @@ export default function ResidentialView() {
           </div>
         </div>
       </div>
+
+      {/* 🚀 PREMIUM PAYWALL OVERLAY 🚀 */}
+      {showPaywall && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in">
+          <div className="relative w-full max-w-md overflow-hidden rounded-3xl bg-white p-8 shadow-2xl text-center">
+            
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-tr from-yellow-400 to-yellow-600 shadow-lg shadow-yellow-500/30">
+              <span className="text-2xl">👑</span>
+            </div>
+            
+            <h2 className="mb-2 text-2xl font-extrabold text-slate-800">Limit Reached</h2>
+            <p className="mb-6 text-sm text-slate-500 leading-relaxed">
+              You have used your {MAX_FREE_USES} free calculations. To generate unlimited, highly accurate solar ROI reports and download excel sheets, please upgrade to Premium.
+            </p>
+            
+            <div className="mb-8 rounded-xl bg-slate-50 p-4 border border-slate-100">
+              <div className="flex items-center justify-between font-bold text-slate-800">
+                <span>SuryaCalc Pro Access</span>
+                <span>₹199 <span className="text-xs font-medium text-slate-400 line-through">₹499</span></span>
+              </div>
+              <ul className="mt-4 text-left text-xs font-semibold text-slate-600 space-y-2">
+                <li className="flex items-center gap-2">✓ Unlimited Calculations</li>
+                <li className="flex items-center gap-2">✓ Download Detailed Excel Reports</li>
+                <li className="flex items-center gap-2">✓ Access to Commercial Setup Data</li>
+              </ul>
+            </div>
+
+            <div className="flex flex-col gap-3">
+              <button 
+                onClick={() => alert('Yahan Razorpay gateway khulega!')} 
+                className="w-full rounded-full bg-[#0f2a4a] py-3.5 text-sm font-bold text-white shadow-md hover:bg-[#1e3a8a] transition"
+              >
+                Upgrade to Pro via UPI
+              </button>
+              <button 
+                onClick={() => setShowPaywall(false)} 
+                className="w-full rounded-full py-3.5 text-sm font-bold text-slate-500 hover:bg-slate-50 transition"
+              >
+                Maybe Later
+              </button>
+            </div>
+            
+          </div>
+        </div>
+      )}
     </div>
   );
 }
